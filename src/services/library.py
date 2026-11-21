@@ -55,4 +55,4 @@ def lesson_html(lsn: dict) -> str:
         return ""
     text = path.read_text(encoding="utf-8")
     text = re.sub(r"^#\s+.+\n", "", text, count=1)  # page already shows the title
-    return markdown.markdown(text, extensions=["extra", "sane_lists"])
+    return markdown.markdown(text, extensions=["extra", "sane_lists", "toc"])

@@ -4,7 +4,7 @@ import random
 import re
 
 from ..config import settings
-from . import lessons
+from . import library, lessons
 
 log = logging.getLogger(__name__)
 
@@ -82,8 +82,23 @@ def is_inappropriate(question: str) -> bool:
     return bool(INAPPROPRIATE_PATTERN.search(question))
 
 
+# Reference documents that live on the Principles & Steps page instead of a lesson page.
+_REFERENCE_LINKS = {
+    "The 12 Steps": "/principles#steps",
+    "The 8 Principles": "/principles#principles",
+}
+
+
+def _source_url(lesson: str, anchor: str) -> str | None:
+    """Deep link to the exact section that was used, when we know where it lives."""
+    for lsn in library.lessons():
+        if lesson == f"Lesson {lsn['num']}: {lsn['title']}" or lesson == lsn["title"]:
+            return f"/lessons/{lsn['num']}#{anchor}" if anchor else f"/lessons/{lsn['num']}"
+    return _REFERENCE_LINKS.get(lesson)
+
+
 def answer_question(question: str) -> dict:
-    """Returns {"answer": str, "sources": [str], "crisis": bool}."""
+    """Returns {"answer": str, "sources": [{"label", "url"}], "crisis": bool}."""
     if is_crisis(question):
         return {"answer": CRISIS_REPLY, "sources": [], "crisis": True}
 
@@ -91,7 +106,17 @@ def answer_question(question: str) -> dict:
         return {"answer": random.choice(JESUS_REPLIES), "sources": [], "crisis": False}
 
     hits = lessons.search(question, k=4)
-    sources = sorted({f"{p.lesson}: {p.heading}" for p in hits})
+    sources: list[dict] = []
+    seen: set[str] = set()
+    for p in hits:
+        url = _source_url(p.lesson, p.anchor)
+        key = url or f"{p.lesson}: {p.heading}"
+        if key in seen:  # several chunks can share one section
+            continue
+        seen.add(key)
+        heading = p.heading.removesuffix(" (cont.)")
+        label = p.lesson if heading.lower() in p.lesson.lower() else f"{p.lesson} — {heading}"
+        sources.append({"label": label, "url": url})
 
     if not settings.openrouter_api_key:
         if not hits:

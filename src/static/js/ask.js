@@ -13,9 +13,21 @@ form.addEventListener("submit", async (e) => {
     out.textContent = data.answer;
     if (data.sources && data.sources.length) {
       const src = document.createElement("div");
-      src.className = "small";
-      src.style.marginTop = "0.8rem";
-      src.textContent = "From: " + data.sources.join(" | ");
+      src.className = "small sources";
+      src.append("From: ");
+      data.sources.forEach((s, i) => {
+        const label = typeof s === "string" ? s : s.label;
+        const url = typeof s === "string" ? null : s.url;
+        if (i) src.append(" | ");
+        if (url) {
+          const a = document.createElement("a");
+          a.href = url;
+          a.textContent = label;
+          src.append(a);
+        } else {
+          src.append(label);
+        }
+      });
       out.appendChild(src);
     }
   } catch (err) {

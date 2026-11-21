@@ -9,6 +9,8 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 
+from markdown.extensions.toc import slugify
+
 from ..config import settings
 
 STOPWORDS = set(
@@ -24,6 +26,8 @@ class Passage:
     heading: str
     text: str
     tokens: list[str]
+    # Anchor of the section heading as rendered by the "toc" extension ("" if unknown).
+    anchor: str = ""
 
 
 def _stem(w: str) -> str:
@@ -81,7 +85,9 @@ def load_passages() -> list[Passage]:
                     continue
                 for i, chunk in enumerate(_chunks(body)):
                     h = heading if i == 0 else f"{heading} (cont.)"
-                    passages.append(Passage(lesson, h, chunk, _tokens(f"{lesson} {lesson} {h} {chunk}")))
+                    anchor = "" if heading == "Overview" else slugify(heading, "-")
+                    passages.append(Passage(lesson, h, chunk,
+                                            _tokens(f"{lesson} {lesson} {h} {chunk}"), anchor))
     return passages
 
 
