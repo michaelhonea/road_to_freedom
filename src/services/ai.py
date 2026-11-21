@@ -22,10 +22,11 @@ CRISIS_REPLY = (
 )
 
 # Crude language only. Words that also appear in Scripture or recovery talk (hell, damn, ass, sex)
-# are deliberately NOT listed, so honest questions about them are never blocked.
+# are deliberately NOT listed, so honest questions about them are never blocked. "porn" is also
+# allowed on purpose: it is the subject of many honest questions in a recovery group.
 INAPPROPRIATE_PATTERN = re.compile(
     r"(f+u+c+k\w*|sh[i1]+t\w*|b[i1]tch\w*|cunt\w*|d[i1]ckhead\w*|asshole\w*|dumbass\w*|"
-    r"motherf\w*|\bwtf\b|\bstfu\b|\bpussy\b|\bwhore\w*|\bslut\w*|\bporn\w*)",
+    r"motherf\w*|\bwtf\b|\bstfu\b|\bpussy\b|\bwhore\w*|\bslut\w*)",
     re.I,
 )
 
@@ -92,7 +93,7 @@ def answer_question(question: str) -> dict:
     hits = lessons.search(question, k=4)
     sources = sorted({f"{p.lesson}: {p.heading}" for p in hits})
 
-    if not settings.anthropic_api_key:
+    if not settings.openrouter_api_key:
         if not hits:
             return {"answer": "I couldn't find that in the lessons. Please ask a group leader.",
                     "sources": [], "crisis": False}
@@ -104,22 +105,32 @@ def answer_question(question: str) -> dict:
     context = ("\n\n".join(f"[{p.lesson} - {p.heading}]\n{p.text[:1500]}" for p in hits)
                or "(no matching lesson excerpts)")
     try:
-        import anthropic
+        import httpx
 
-        client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
-        msg = client.messages.create(
-            model=settings.anthropic_model,
-            max_tokens=500,
-            system=SYSTEM_PROMPT.format(app=settings.app_name, church=settings.church_name),
-            messages=[{
-                "role": "user",
-                "content": f"Lesson excerpts:\n{context}\n\nQuestion: {question}",
-            }],
+        resp = httpx.post(
+            f"{settings.openrouter_base_url.rstrip('/')}/chat/completions",
+            headers={"Authorization": f"Bearer {settings.openrouter_api_key}"},
+            json={
+                "model": settings.openrouter_model,
+                "max_tokens": 500,
+                "messages": [
+                    {"role": "system", "content": SYSTEM_PROMPT.format(
+                        app=settings.app_name, church=settings.church_name)},
+                    {"role": "user", "content": f"Lesson excerpts:\n{context}\n\nQuestion: {question}"},
+                ],
+            },
+            timeout=30,
         )
-        text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
+        if resp.status_code >= 400:
+            # Log the provider's reason (bad key, no credits, unknown model) so failures are diagnosable.
+            log.error("OpenRouter %s for model %s: %s",
+                      resp.status_code, settings.openrouter_model, resp.text[:500])
+        resp.raise_for_status()
+        data = resp.json()
+        text = (data["choices"][0]["message"].get("content") or "").strip()
         return {"answer": text or "Sorry, I couldn't put an answer together.",
                 "sources": sources, "crisis": False}
     except Exception:  # noqa: BLE001
-        log.exception("Claude API call failed")
+        log.exception("OpenRouter API call failed")
         return {"answer": "Sorry, the question helper is unavailable right now. Please try again "
                           "later or ask a group leader.", "sources": [], "crisis": False}

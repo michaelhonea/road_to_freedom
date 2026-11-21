@@ -8,7 +8,7 @@ python -m venv .venv
 pip install -r requirements.txt
 copy .env.example .env          # Mac/Linux: cp .env.example .env
 ```
-Edit `.env`: set `ADMIN_PASSWORD` and `SECRET_KEY`. Add `ANTHROPIC_API_KEY` to turn on the AI answers (default model is `claude-haiku-5-5`, the cheapest; override with `ANTHROPIC_MODEL`). Leave `SMS_DRY_RUN=true`.
+Edit `.env`: set `ADMIN_PASSWORD` and `SECRET_KEY`. Add `OPENR_API_KEY` (an OpenRouter key) to turn on the AI answers (default model is `anthropic/claude-haiku-4.5`, cheap; override with `OPNR_MODEL`). Leave `SMS_DRY_RUN=true`.
 
 ## 2. Run
 ```
@@ -49,7 +49,7 @@ These materials come from Celebrate Recovery's free resources page, which asks m
 
 ## Troubleshooting
 - Port busy: change the port in `main.py`.
-- No AI answers: confirm `ANTHROPIC_API_KEY`; without it the box shows the closest lesson text only.
+- No AI answers: confirm `OPENR_API_KEY` is set and the server log does not show an OpenRouter error; without it the box shows the closest lesson text only.
 - Texts not sending: check `SMS_DRY_RUN`, the Message Log status column, and that the member is opted in.
 
 ## Email (Gmail)

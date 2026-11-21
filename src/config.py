@@ -38,9 +38,10 @@ class Settings:
     email_reply_to: str = os.getenv("EMAIL_REPLY_TO", "")
     email_dry_run: bool = os.getenv("EMAIL_DRY_RUN", "true").lower() == "true"
 
-    # Anthropic (AI Q&A)
-    anthropic_api_key: str = os.getenv("ANTHROPIC_API_KEY", "")
-    anthropic_model: str = os.getenv("ANTHROPIC_MODEL", "claude-haiku-5-5")
+    # OpenRouter (AI Q&A). OPENR_API_KEY is preferred; OPENROUTER_API_KEY also works.
+    openrouter_api_key: str = os.getenv("OPENR_API_KEY") or os.getenv("OPENROUTER_API_KEY", "")
+    openrouter_model: str = os.getenv("OPNR_MODEL", "anthropic/claude-haiku-4.5")
+    openrouter_base_url: str = os.getenv("OPNR_BASE_URL", "https://openrouter.ai/api/v1")
 
     # Daily note send time (local, 24h)
     daily_note_hour: int = int(os.getenv("DAILY_NOTE_HOUR", "7"))

@@ -34,7 +34,7 @@ Tradeoff: texts may be a few minutes late, and the first visitor after idle wait
    git push -u origin main
    ```
 2. **Render:** New > Blueprint (Option A) pointing at the repo, or New > Web Service (Option B) with build `pip install -r requirements.txt` and start `uvicorn main:app --host 0.0.0.0 --port $PORT`.
-3. **Environment variables** (Render > Environment): `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `SECRET_KEY`, `DATABASE_URL`, `ANTHROPIC_API_KEY`, and later the `TWILIO_*` values. Keep `SMS_DRY_RUN=true` until Twilio is approved.
+3. **Environment variables** (Render > Environment): `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `SECRET_KEY`, `DATABASE_URL`, `OPENR_API_KEY`, and later the `TWILIO_*` values. Keep `SMS_DRY_RUN=true` until Twilio is approved.
 4. **Test:** open `/health`, then `/admin/login`.
 5. **Updates:** push to GitHub and Render redeploys automatically. Group members never need a GitHub account.
 

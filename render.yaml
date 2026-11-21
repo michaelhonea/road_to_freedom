@@ -31,10 +31,10 @@ services:
         sync: false
       - key: EMAIL_FROM
         value: Road2freedomncc@gmail.com
-      - key: ANTHROPIC_API_KEY
+      - key: OPENR_API_KEY
         sync: false
-      - key: ANTHROPIC_MODEL
-        value: claude-haiku-5-5
+      - key: OPNR_MODEL
+        value: anthropic/claude-haiku-4.5
       - key: DATABASE_URL
         fromDatabase:
           name: road-to-freedom-db

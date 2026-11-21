@@ -21,7 +21,7 @@ src/
   services/
     sms.py               Twilio sending, opt-in enforcement, dry-run
     lessons.py           loads Markdown lessons, keyword (BM25) search
-    ai.py                Claude answers grounded in retrieved lessons + crisis screen
+    ai.py                OpenRouter answers grounded in retrieved lessons + crisis screen
     scheduler.py         daily note + meeting reminders
   services/library.py    lesson/resource index and lesson page rendering
   tools/import_resources.py  imports the Celebrate Recovery downloads into the site
@@ -40,7 +40,7 @@ members, groups, meetings, attendance, daily_notes, message_log, question_log.
 ## How the AI box works
 1. Question arrives (rate limited per IP, stored without any identity).
 2. Crisis words (suicide, self-harm, abuse...) skip the AI and return a 988/911/leader message, and the question is flagged on the admin dashboard.
-3. Otherwise the 4 best-matching lesson sections are retrieved and sent to Claude with instructions to answer only from them, stay short, and defer to leaders for medical or counseling matters.
+3. Otherwise the 4 best-matching lesson sections are retrieved and sent to the LLM (via OpenRouter) with instructions to answer only from them, stay short, and defer to leaders for medical or counseling matters.
 4. If nothing matches, it says so instead of guessing.
 
 ## Privacy choices
