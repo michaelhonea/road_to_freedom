@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..database import get_db
-from ..models import Group, Member, QuestionLog
+from ..models import Group, MeetingRecording, Member, QuestionLog
 from ..security import normalize_phone
 from ..services import ai, lessons, library, reference, sms
 from ..services import email as mail
@@ -153,3 +153,11 @@ def resources(request: Request):
 @router.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@router.get("/community-notes", response_class=HTMLResponse)
+def community_notes(request: Request, db: Session = Depends(get_db)):
+    """Leader-approved meeting summaries. Only the summary is ever public, never transcript or audio."""
+    notes = (db.query(MeetingRecording).filter(MeetingRecording.published.is_(True))
+             .order_by(MeetingRecording.recorded_on.desc(), MeetingRecording.id.desc()).limit(100).all())
+    return render(request, "community_notes.html", {"notes": notes})

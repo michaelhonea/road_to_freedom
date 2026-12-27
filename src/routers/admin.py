@@ -367,6 +367,33 @@ def recording_to_note(rec_id: int, request: Request, send_date: str = Form(...),
     return RedirectResponse(f"/admin/recordings/{rec_id}?err=Write%20the%20text%20first.", status_code=303)
 
 
+@router.post("/recordings/{rec_id}/publish")
+def recording_publish(rec_id: int, request: Request, summary: str = Form(...),
+                      db: Session = Depends(get_db)):
+    """Post the (leader-edited) summary on the public Community Notes page. Never the transcript or audio."""
+    if (r := _guard(request)):
+        return r
+    rec = db.get(MeetingRecording, rec_id)
+    summary = summary.strip()
+    if not rec or not summary:
+        return RedirectResponse(f"/admin/recordings/{rec_id}?err=Write%20or%20generate%20a%20summary%20first.",
+                                status_code=303)
+    rec.summary, rec.published, rec.published_at = summary, True, datetime.utcnow()
+    db.commit()
+    return RedirectResponse(f"/admin/recordings/{rec_id}?msg=Posted%20to%20Community%20Notes.", status_code=303)
+
+
+@router.post("/recordings/{rec_id}/unpublish")
+def recording_unpublish(rec_id: int, request: Request, db: Session = Depends(get_db)):
+    if (r := _guard(request)):
+        return r
+    rec = db.get(MeetingRecording, rec_id)
+    if rec:
+        rec.published = False
+        db.commit()
+    return RedirectResponse(f"/admin/recordings/{rec_id}?msg=Removed%20from%20Community%20Notes.", status_code=303)
+
+
 @router.post("/recordings/{rec_id}/delete")
 def recording_delete(rec_id: int, request: Request, db: Session = Depends(get_db)):
     if (r := _guard(request)):

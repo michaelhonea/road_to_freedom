@@ -104,6 +104,8 @@ class MeetingRecording(Base):
     draft_note: Mapped[str] = mapped_column(String(300), default="")
     audio_path: Mapped[str | None] = mapped_column(String(300), nullable=True)
     audio_mime: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    published: Mapped[bool] = mapped_column(Boolean, default=False)  # shown on Community Notes
+    published_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 

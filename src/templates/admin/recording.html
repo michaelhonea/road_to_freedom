@@ -14,12 +14,21 @@
 <p class="small error">The audio file is no longer on the server (the host clears files on redeploy). The transcript below is still saved.</p>
 {% endif %}
 
-<h2>Summary (leaders only)</h2>
-{% if rec.summary %}<div class="answer">{{ rec.summary }}</div>
-{% else %}<p>No summary yet.</p>{% endif %}
-<form method="post" action="/admin/recordings/{{ rec.id }}/summarize">
+<h2>Summary</h2>
+{% if rec.published %}<p class="ok">Posted on <a href="/community-notes" target="_blank">Community Notes</a> (everyone can read it).</p>{% endif %}
+<form method="post" action="/admin/recordings/{{ rec.id }}/summarize" style="display:inline">
   <button class="btn alt" type="submit">{{ "Regenerate summary" if rec.summary else "Generate summary" }}</button>
 </form>
+<form method="post" action="/admin/recordings/{{ rec.id }}/publish" class="form" style="max-width:none">
+  <label>Read it over and remove anything private before posting. The transcript and audio are never posted.
+    <textarea name="summary" rows="12" required>{{ rec.summary }}</textarea></label>
+  <div>
+    <button class="btn" type="submit">{{ "Update Community Notes" if rec.published else "Post to Community Notes" }}</button>
+  </div>
+</form>
+{% if rec.published %}
+<form method="post" action="/admin/recordings/{{ rec.id }}/unpublish"><button class="btn danger" type="submit">Take down from Community Notes</button></form>
+{% endif %}
 
 <h2>Draft daily text</h2>
 <form method="post" action="/admin/recordings/{{ rec.id }}/to-note" class="form">

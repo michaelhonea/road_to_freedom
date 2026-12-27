@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Community Notes &middot; {{ app_name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <p class="eyebrow">From our Sunday meetings</p>
+  <h1>Community Notes</h1>
+  <p class="hero-sub">The teaching, Scripture, and announcements from each meeting, for anyone who missed it or wants to review. Personal shares stay in the room.</p>
+</section>
+{% for n in notes %}
+<article class="lesson" id="note-{{ n.id }}">
+  <h2>{{ n.title }}</h2>
+  <p class="small">{{ n.recorded_on.strftime('%A, %B %d, %Y') }}</p>
+  <div class="notebody">{{ n.summary }}</div>
+</article>
+{% else %}
+<p>No notes have been posted yet. Check back after the next meeting.</p>
+{% endfor %}
+{% endblock %}

@@ -65,3 +65,7 @@ Admin > **Record Meeting**. Press Start, let the screen stay awake, press Stop, 
 - The live transcript uses the browser's built-in speech recognition. Chrome or Edge work best; Chrome sends the audio to Google to transcribe it. It is free but rough, so read it before saving. The audio keeps recording even if the live transcript drops out.
 - The AI summary uses the same `OPENR_API_KEY` as the question box. It is told to leave out names and anything shared during open share. It also drafts a short daily text you can edit and schedule.
 - Transcripts and summaries are stored in the database. Audio files go in `RECORDINGS_DIR` (default `data/recordings`, capped by `MAX_RECORDING_MB`, default 200). A host with no persistent disk erases that folder on every redeploy or restart, so use the **Download a copy of the audio** link after each meeting, or attach a Render disk and point `RECORDINGS_DIR` at its mount path.
+
+### Community Notes
+
+After a recording is saved and summarized, the recording page shows the summary in an editable box. **Post to Community Notes** puts that text (only the summary, never the transcript or audio) on the public `/community-notes` page, linked in the site menu. Leaders can edit the text first and take it down any time.
