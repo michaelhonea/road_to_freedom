@@ -1,19 +1,25 @@
 """Leader admin: members, groups, meetings, daily notes, broadcast, message log."""
+import logging
+import uuid
 from datetime import date, datetime
+from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, Form, Request, Response
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi import APIRouter, Depends, File, Form, Request, Response, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..database import get_db
-from ..models import DailyNote, Group, Meeting, Member, MessageLog, QuestionLog
+from ..models import (DailyNote, Group, Meeting, MeetingRecording, Member, MessageLog,
+                      QuestionLog)
 from ..security import (COOKIE_NAME, check_credentials, is_admin, make_session_token,
                         normalize_phone, require_admin)
 from ..services import email as mail
-from ..services import lessons, library, sms
+from ..services import lessons, library, minutes, sms
 from ..web import render
+
+log = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/admin")
 
@@ -209,6 +215,170 @@ def note_delete(note_id: int, request: Request, db: Session = Depends(get_db)):
         db.delete(n)
         db.commit()
     return RedirectResponse("/admin/notes", status_code=303)
+
+
+# ---------- Meeting recordings ----------
+_AUDIO_EXT = {"audio/webm": "webm", "audio/mp4": "m4a", "audio/ogg": "ogg",
+              "audio/mpeg": "mp3", "audio/wav": "wav", "audio/x-m4a": "m4a"}
+
+
+def _json_guard(request: Request):
+    if not is_admin(request):
+        return JSONResponse({"error": "Your login expired. Log in again, then save."}, status_code=401)
+    return None
+
+
+def _audio_file(rec: MeetingRecording):
+    """Path to the stored audio, or None if there is none (or the host wiped it)."""
+    if not rec.audio_path:
+        return None
+    path = settings.recordings_dir / rec.audio_path
+    return path if path.is_file() else None
+
+
+@router.get("/recordings", response_class=HTMLResponse)
+def recordings(request: Request, db: Session = Depends(get_db)):
+    if (r := _guard(request)):
+        return r
+    return render(request, "admin/recordings.html", {
+        "recs": db.query(MeetingRecording).order_by(MeetingRecording.id.desc()).limit(100).all(),
+        "today": date.today().isoformat(),
+        "audio_ok": {rc.id: _audio_file(rc) is not None for rc in
+                     db.query(MeetingRecording).filter(MeetingRecording.audio_path.isnot(None)).all()},
+    })
+
+
+@router.post("/recordings/save")
+def recording_save(request: Request, title: str = Form(""), recorded_on: str = Form(""),
+                   duration: int = Form(0), transcript: str = Form(""),
+                   audio_mime: str = Form(""), audio: UploadFile | None = File(None),
+                   db: Session = Depends(get_db)):
+    if (r := _json_guard(request)):
+        return r
+    try:
+        day = date.fromisoformat(recorded_on)
+    except ValueError:
+        day = date.today()
+    rec = MeetingRecording(
+        title=(title.strip() or f"Meeting {day.strftime('%b %d, %Y')}")[:200],
+        recorded_on=day, duration_seconds=max(0, min(duration, 24 * 3600)),
+        transcript=transcript.strip())
+
+    if audio is not None and audio.filename:
+        base_mime = audio_mime.split(";")[0].strip().lower()
+        ext = _AUDIO_EXT.get(base_mime, "webm")
+        name = f"{day.isoformat()}-{uuid.uuid4().hex[:10]}.{ext}"
+        settings.recordings_dir.mkdir(parents=True, exist_ok=True)
+        dest = settings.recordings_dir / name
+        limit = settings.max_recording_mb * 1024 * 1024
+        size = 0
+        with open(dest, "wb") as out:
+            while chunk := audio.file.read(1024 * 1024):
+                size += len(chunk)
+                if size > limit:
+                    out.close()
+                    dest.unlink(missing_ok=True)
+                    return JSONResponse({"error": f"Audio is over {settings.max_recording_mb} MB."},
+                                        status_code=413)
+                out.write(chunk)
+        rec.audio_path, rec.audio_mime = name, base_mime or "audio/webm"
+
+    db.add(rec)
+    db.commit()
+    return {"id": rec.id, "url": f"/admin/recordings/{rec.id}"}
+
+
+@router.get("/recordings/{rec_id}", response_class=HTMLResponse)
+def recording_view(rec_id: int, request: Request, db: Session = Depends(get_db),
+                   msg: str = "", err: str = ""):
+    if (r := _guard(request)):
+        return r
+    rec = db.get(MeetingRecording, rec_id)
+    if not rec:
+        return RedirectResponse("/admin/recordings", status_code=303)
+    return render(request, "admin/recording.html", {
+        "rec": rec, "has_audio": _audio_file(rec) is not None, "msg": msg, "err": err,
+        "today": date.today().isoformat()})
+
+
+@router.get("/recordings/{rec_id}/audio")
+def recording_audio(rec_id: int, request: Request, db: Session = Depends(get_db),
+                    download: int = 0):
+    if (r := _guard(request)):
+        return r
+    rec = db.get(MeetingRecording, rec_id)
+    path = _audio_file(rec) if rec else None
+    if not path:
+        return Response("Audio not found (the host may have cleared it).", status_code=404)
+    ext = path.suffix
+    return FileResponse(path, media_type=rec.audio_mime or "audio/webm",
+                        filename=f"{rec.recorded_on.isoformat()}-meeting{ext}" if download else None)
+
+
+@router.post("/recordings/{rec_id}/update")
+def recording_update(rec_id: int, request: Request, title: str = Form(...),
+                     transcript: str = Form(""), db: Session = Depends(get_db)):
+    if (r := _guard(request)):
+        return r
+    rec = db.get(MeetingRecording, rec_id)
+    if rec:
+        rec.title, rec.transcript = title.strip()[:200] or rec.title, transcript.strip()
+        db.commit()
+    return RedirectResponse(f"/admin/recordings/{rec_id}?msg=Saved.", status_code=303)
+
+
+@router.post("/recordings/{rec_id}/summarize")
+def recording_summarize(rec_id: int, request: Request, db: Session = Depends(get_db),
+                        wants_json: int = Form(0)):
+    if (r := _guard(request) if not wants_json else _json_guard(request)):
+        return r
+    rec = db.get(MeetingRecording, rec_id)
+    if not rec:
+        return RedirectResponse("/admin/recordings", status_code=303)
+    try:
+        rec.summary, rec.draft_note = minutes.summarize(rec.transcript)
+        db.commit()
+    except RuntimeError as exc:
+        if wants_json:
+            return JSONResponse({"error": str(exc)}, status_code=502)
+        return RedirectResponse(f"/admin/recordings/{rec_id}?err={quote(str(exc))}", status_code=303)
+    if wants_json:
+        return {"ok": True}
+    return RedirectResponse(f"/admin/recordings/{rec_id}?msg=Summary%20updated.", status_code=303)
+
+
+@router.post("/recordings/{rec_id}/to-note")
+def recording_to_note(rec_id: int, request: Request, send_date: str = Form(...),
+                      body: str = Form(...), db: Session = Depends(get_db)):
+    if (r := _guard(request)):
+        return r
+    rec = db.get(MeetingRecording, rec_id)
+    body = body.strip()[:300]
+    if rec and body:
+        rec.draft_note = body
+        d = date.fromisoformat(send_date)
+        existing = db.query(DailyNote).filter(DailyNote.send_date == d).first()
+        if existing:
+            existing.body, existing.sent = body, False
+        else:
+            db.add(DailyNote(send_date=d, body=body))
+        db.commit()
+        return RedirectResponse("/admin/notes", status_code=303)
+    return RedirectResponse(f"/admin/recordings/{rec_id}?err=Write%20the%20text%20first.", status_code=303)
+
+
+@router.post("/recordings/{rec_id}/delete")
+def recording_delete(rec_id: int, request: Request, db: Session = Depends(get_db)):
+    if (r := _guard(request)):
+        return r
+    rec = db.get(MeetingRecording, rec_id)
+    if rec:
+        path = _audio_file(rec)
+        if path:
+            path.unlink(missing_ok=True)
+        db.delete(rec)
+        db.commit()
+    return RedirectResponse("/admin/recordings", status_code=303)
 
 
 # ---------- Broadcast + log ----------

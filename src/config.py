@@ -53,6 +53,11 @@ class Settings:
     # Rate limit for public AI endpoint (questions per IP per hour)
     ask_limit_per_hour: int = int(os.getenv("ASK_LIMIT_PER_HOUR", "20"))
 
+    # Meeting recordings (admin only). Point RECORDINGS_DIR at a persistent disk in production,
+    # otherwise audio files are lost whenever the host redeploys or restarts.
+    recordings_dir: Path = Path(os.getenv("RECORDINGS_DIR", "data/recordings"))
+    max_recording_mb: int = int(os.getenv("MAX_RECORDING_MB", "200"))
+
     content_dir: Path = BASE_DIR / "content"
     lessons_dir: Path = BASE_DIR / "content" / "lessons"
     reference_dir: Path = BASE_DIR / "content" / "reference"

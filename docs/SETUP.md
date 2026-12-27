@@ -57,3 +57,11 @@ These materials come from Celebrate Recovery's free resources page, which asks m
 2. In Render, open the service, then Environment, and set `SMTP_USER` (the Gmail address), `SMTP_PASSWORD` (the 16-character app password, no spaces) and optionally `EMAIL_FROM` and `EMAIL_REPLY_TO`.
 3. Leave `EMAIL_DRY_RUN=true` first. Add a member with an email and check, then watch Logs for `[EMAIL DRY RUN]` lines. When it looks right, set `EMAIL_DRY_RUN=false` and use Admin, Broadcast to send a test.
 4. Only members who tick the email consent box get email. Gmail allows roughly 500 messages per day, far more than needed.
+
+## Recording a meeting (leaders only)
+
+Admin > **Record Meeting**. Press Start, let the screen stay awake, press Stop, fix the transcript, then **Save and summarize**.
+
+- The live transcript uses the browser's built-in speech recognition. Chrome or Edge work best; Chrome sends the audio to Google to transcribe it. It is free but rough, so read it before saving. The audio keeps recording even if the live transcript drops out.
+- The AI summary uses the same `OPENR_API_KEY` as the question box. It is told to leave out names and anything shared during open share. It also drafts a short daily text you can edit and schedule.
+- Transcripts and summaries are stored in the database. Audio files go in `RECORDINGS_DIR` (default `data/recordings`, capped by `MAX_RECORDING_MB`, default 200). A host with no persistent disk erases that folder on every redeploy or restart, so use the **Download a copy of the audio** link after each meeting, or attach a Render disk and point `RECORDINGS_DIR` at its mount path.

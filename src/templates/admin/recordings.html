@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<h1>Record a meeting</h1>
+<p class="small">Leaders only. Tell the group before you record, and remind them the Safe &amp; Confidential promise still applies:
+the AI summary is told to leave out names and personal shares. Keep this screen open and the phone or laptop awake while recording.</p>
+
+<div class="rec-panel" id="rec" data-today="{{ today }}">
+  <p id="rec-unsupported" class="error" hidden></p>
+  <div class="rec-top">
+    <span class="rec-dot" id="rec-dot" aria-hidden="true"></span>
+    <span class="rec-time" id="rec-time" aria-live="off">00:00</span>
+    <span class="small" id="rec-status">Ready.</span>
+  </div>
+  <div class="rec-controls">
+    <button class="btn" type="button" id="rec-start">Start recording</button>
+    <button class="btn alt" type="button" id="rec-pause" hidden>Pause</button>
+    <button class="btn danger" type="button" id="rec-stop" hidden>Stop</button>
+  </div>
+  <div class="rec-live" id="rec-live" hidden aria-live="polite"><span id="rec-final"></span><span class="rec-interim" id="rec-interim"></span></div>
+
+  <form class="form rec-review" id="rec-review" hidden>
+    <h2>Review and save</h2>
+    <label>Title <input id="rec-title" maxlength="200" required></label>
+    <label>Meeting date <input id="rec-date" type="date" required></label>
+    <audio id="rec-audio" controls></audio>
+    <p class="small"><a id="rec-download" download>Download a copy of the audio to this device</a> (do this if the host does not keep files; see note below).</p>
+    <label>Transcript (fix any mistakes before saving)
+      <textarea id="rec-text" rows="12"></textarea></label>
+    <button class="btn" type="submit" id="rec-save">Save and summarize</button>
+    <p class="small" id="rec-save-status"></p>
+  </form>
+</div>
+
+<h2>Past recordings</h2>
+<table>
+  <tr><th>Date</th><th>Title</th><th>Length</th><th>Audio</th><th></th></tr>
+  {% for r in recs %}
+  <tr><td>{{ r.recorded_on }}</td>
+      <td><a href="/admin/recordings/{{ r.id }}">{{ r.title }}</a></td>
+      <td>{{ (r.duration_seconds // 60) }} min</td>
+      <td>{% if not r.audio_path %}none{% elif audio_ok.get(r.id) %}saved{% else %}missing{% endif %}</td>
+      <td><form method="post" action="/admin/recordings/{{ r.id }}/delete" onsubmit="return confirm('Delete this recording and its transcript?')"><button class="btn danger" type="submit">Delete</button></form></td></tr>
+  {% else %}<tr><td colspan="5">Nothing recorded yet.</td></tr>{% endfor %}
+</table>
+<p class="small"><strong>About saved audio:</strong> transcripts and summaries are kept in the database. Audio files are kept on the web server's disk, and a host without a persistent disk
+erases them on redeploy or restart. A row marked "missing" means that happened; the transcript is still there. Download the audio after each meeting if you want to keep it.</p>
+<p class="small"><strong>About the live transcript:</strong> it uses the browser's built-in speech recognition (Chrome or Edge work best; on Chrome, the audio is sent to Google to be transcribed). It is free but rough, so read it over before saving. The audio keeps recording even if the live transcript drops out.</p>
+<script src="/static/js/record.js"></script>
+{% endblock %}

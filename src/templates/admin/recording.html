@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<p><a href="/admin/recordings">&larr; All recordings</a></p>
+<h1>{{ rec.title }}</h1>
+<p class="small">{{ rec.recorded_on.strftime('%A, %B %d, %Y') }} &middot; {{ rec.duration_seconds // 60 }} min {{ rec.duration_seconds % 60 }} sec</p>
+{% if msg %}<p class="ok">{{ msg }}</p>{% endif %}
+{% if err %}<p class="error">{{ err }}</p>{% endif %}
+
+{% if has_audio %}
+<audio controls preload="none" src="/admin/recordings/{{ rec.id }}/audio" style="width:100%"></audio>
+<p class="small"><a href="/admin/recordings/{{ rec.id }}/audio?download=1">Download audio</a></p>
+{% elif rec.audio_path %}
+<p class="small error">The audio file is no longer on the server (the host clears files on redeploy). The transcript below is still saved.</p>
+{% endif %}
+
+<h2>Summary (leaders only)</h2>
+{% if rec.summary %}<div class="answer">{{ rec.summary }}</div>
+{% else %}<p>No summary yet.</p>{% endif %}
+<form method="post" action="/admin/recordings/{{ rec.id }}/summarize">
+  <button class="btn alt" type="submit">{{ "Regenerate summary" if rec.summary else "Generate summary" }}</button>
+</form>
+
+<h2>Draft daily text</h2>
+<form method="post" action="/admin/recordings/{{ rec.id }}/to-note" class="form">
+  <label>Text (300 characters max) <textarea name="body" rows="3" maxlength="300" required>{{ rec.draft_note }}</textarea></label>
+  <label>Send on <input type="date" name="send_date" value="{{ today }}" required></label>
+  <button class="btn" type="submit">Schedule as daily note</button>
+</form>
+
+<h2>Transcript</h2>
+<form method="post" action="/admin/recordings/{{ rec.id }}/update" class="form" style="max-width:none">
+  <label>Title <input name="title" value="{{ rec.title }}" maxlength="200" required></label>
+  <label>Transcript <textarea name="transcript" rows="18">{{ rec.transcript }}</textarea></label>
+  <button class="btn" type="submit">Save changes</button>
+</form>
+{% endblock %}

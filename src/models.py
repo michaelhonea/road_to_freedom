@@ -87,6 +87,26 @@ class DailyNote(Base):
     sent: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
+class MeetingRecording(Base):
+    """A recorded meeting: browser-made transcript, optional audio file, AI minutes.
+
+    Leaders only. The audio lives on disk (audio_path); text lives in the database.
+    """
+
+    __tablename__ = "meeting_recordings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    recorded_on: Mapped[date] = mapped_column(Date, default=date.today)
+    duration_seconds: Mapped[int] = mapped_column(Integer, default=0)
+    transcript: Mapped[str] = mapped_column(Text, default="")
+    summary: Mapped[str] = mapped_column(Text, default="")
+    draft_note: Mapped[str] = mapped_column(String(300), default="")
+    audio_path: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    audio_mime: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
 class MessageLog(Base):
     __tablename__ = "message_log"
 
