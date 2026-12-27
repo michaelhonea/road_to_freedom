@@ -17,7 +17,11 @@ the AI summary is told to leave out names and personal shares, but it posts publ
     <button class="btn alt" type="button" id="rec-pause" hidden>Pause</button>
     <button class="btn danger" type="button" id="rec-stop" hidden>Stop</button>
   </div>
-  <div class="rec-live" id="rec-live" hidden aria-live="polite"><span id="rec-final"></span><span class="rec-interim" id="rec-interim"></span></div>
+  <div class="rec-meter" id="rec-meter" hidden aria-hidden="true"><span id="rec-level"></span></div>
+  <div class="rec-live" id="rec-live" hidden aria-live="polite">
+    <button class="btn alt rec-full" type="button" id="rec-full">Full screen captions</button>
+    <div class="rec-live-inner"><span id="rec-final"></span><span class="rec-interim" id="rec-interim"></span></div>
+  </div>
 
   <form class="form rec-review" id="rec-review" hidden>
     <h2>Review and save</h2>

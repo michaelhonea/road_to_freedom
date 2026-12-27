@@ -62,6 +62,7 @@ These materials come from Celebrate Recovery's free resources page, which asks m
 
 Admin > **Record Meeting**. Press Start, let the screen stay awake, press Stop, fix the transcript, then **Save and summarize**.
 
+- While recording, the words appear on screen as people speak, with a mic level bar so you can see it is hearing the room. **Full screen captions** shows large text you can put on a projector or TV (connect the laptop and press the button).
 - The live transcript uses the browser's built-in speech recognition. Chrome or Edge work best; Chrome sends the audio to Google to transcribe it. It is free but rough, so read it before saving. The audio keeps recording even if the live transcript drops out.
 - The AI summary uses the same `OPENR_API_KEY` as the question box. It is told to leave out names and anything shared during open share. It also drafts a short daily text you can edit and schedule.
 - Transcripts and summaries are stored in the database. Audio files go in `RECORDINGS_DIR` (default `data/recordings`, capped by `MAX_RECORDING_MB`, default 200). A host with no persistent disk erases that folder on every redeploy or restart, so use the **Download a copy of the audio** link after each meeting, or attach a Render disk and point `RECORDINGS_DIR` at its mount path.

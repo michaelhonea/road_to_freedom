@@ -12,6 +12,7 @@
   var statusEl = $("rec-status"), timeEl = $("rec-time"), dot = $("rec-dot");
   var liveBox = $("rec-live"), finalEl = $("rec-final"), interimEl = $("rec-interim");
   var review = $("rec-review");
+  var meter = $("rec-meter"), level = $("rec-level"), fullBtn = $("rec-full"), audioCtx = null, meterRaf = 0;
 
   var stream, recorder, recognition, chunks = [], mime = "";
   var finalText = "", state = "idle";           // idle | recording | paused | stopped
@@ -23,7 +24,8 @@
     u.textContent = "This browser cannot record audio here. Use Chrome, Edge, or Safari over https.";
     u.hidden = false; startBtn.disabled = true; return;
   }
-  if (!SR) setStatus("Live transcript is not available in this browser. Audio will still record; use Chrome or Edge for a transcript.");
+  var NO_SR = "Live transcript is not available in this browser. Audio is still being recorded; use Chrome or Edge on a laptop or Android phone to see words appear here.";
+  if (!SR) setStatus(NO_SR);
 
   function setStatus(t) { statusEl.textContent = t; }
   function fmt(ms) {
@@ -89,6 +91,36 @@
     }
   });
 
+  // ----- mic level meter (shows the mic is really hearing the room) -----
+  function startMeter() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      var an = audioCtx.createAnalyser(); an.fftSize = 512;
+      audioCtx.createMediaStreamSource(stream).connect(an);
+      var buf = new Uint8Array(an.fftSize);
+      (function loop() {
+        an.getByteTimeDomainData(buf);
+        var peak = 0; for (var i = 0; i < buf.length; i++) peak = Math.max(peak, Math.abs(buf[i] - 128));
+        level.style.width = Math.min(100, Math.round(peak / 64 * 100)) + "%";
+        meterRaf = requestAnimationFrame(loop);
+      })();
+    } catch (e) { meter.hidden = true; }
+  }
+  function stopMeter() {
+    cancelAnimationFrame(meterRaf);
+    if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+    level.style.width = "0";
+  }
+  fullBtn.onclick = function () {
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (liveBox.requestFullscreen) liveBox.requestFullscreen();
+  };
+  document.addEventListener("fullscreenchange", function () {
+    fullBtn.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen captions";
+    liveBox.scrollTop = liveBox.scrollHeight;
+  });
+
   // ----- controls -----
   startBtn.onclick = async function () {
     try {
@@ -107,7 +139,9 @@
     state = "recording"; tickStart = Date.now();
     timer = setInterval(tick, 500);
     startBtn.hidden = true; pauseBtn.hidden = false; stopBtn.hidden = false; pauseBtn.textContent = "Pause";
-    review.hidden = true; liveBox.hidden = !SR; finalEl.textContent = ""; interimEl.textContent = "";
+    review.hidden = true; liveBox.hidden = false; meter.hidden = false;
+    finalEl.textContent = SR ? "" : NO_SR; interimEl.textContent = "";
+    startMeter();
     dot.classList.add("on"); setStatus("Recording…");
     keepAwake(); startRecognition();
   };
@@ -133,7 +167,8 @@
     if (recorder.state !== "inactive") recorder.stop();
     stream.getTracks().forEach(function (t) { t.stop(); });
     if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
-    dot.classList.remove("on");
+    dot.classList.remove("on"); stopMeter(); meter.hidden = true;
+    if (document.fullscreenElement) document.exitFullscreen();
     pauseBtn.hidden = true; stopBtn.hidden = true; startBtn.hidden = false; startBtn.textContent = "Record another";
     setStatus("Stopped. Review below, then save.");
   };
