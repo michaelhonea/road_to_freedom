@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Record the meeting &middot; {{ app_name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <p class="eyebrow">For group members</p>
+  <h1>Record the meeting</h1>
+  <p class="hero-sub">Help take notes: record Sunday's meeting and the teaching summary is posted to Community Notes for everyone. Leaders can fix or remove anything.</p>
+</section>
+{% if not enabled %}
+<p>Member recording is not turned on yet. Ask a leader.</p>
+{% elif not allowed %}
+<form method="post" action="/record/login" class="form">
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <label>Member code <input name="code" type="password" autocomplete="off" required></label>
+  <button class="btn" type="submit">Continue</button>
+  <p class="small">Ask a group leader for the code.</p>
+</form>
+{% else %}
+<p class="small">Please tell the group before you record. What is shared in the room stays in the room: the summary leaves out names and personal shares, but it posts publicly, so check the transcript and remove anything private before you save. Keep this screen open and your phone or laptop awake.</p>
+{% set rec_mode = "member" %}{% set rec_save_url = "/record/save" %}
+{% include "_recorder.html" %}
+<p class="small">Live words use your browser's built-in speech recognition (Chrome or Edge work best; Chrome sends the audio to Google to transcribe it).</p>
+<script src="/static/js/record.js"></script>
+{% endif %}
+{% endblock %}

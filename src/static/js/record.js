@@ -5,6 +5,8 @@
   var root = $("rec");
   if (!root) return;
 
+  var MEMBER = root.dataset.mode === "member";
+  var SAVE_URL = root.dataset.saveUrl || "/admin/recordings/save";
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
 
@@ -203,10 +205,16 @@
     fd.append("audio_mime", mime);
     if (blob && blob.size) fd.append("audio", blob, "meeting." + (/mp4/.test(mime) ? "m4a" : "webm"));
     try {
-      var r = await fetch("/admin/recordings/save", { method: "POST", body: fd, credentials: "same-origin" });
+      var r = await fetch(SAVE_URL, { method: "POST", body: fd, credentials: "same-origin" });
       var data = await r.json().catch(function () { return {}; });
       if (!r.ok) throw new Error(data.error || ("Upload failed (" + r.status + ")."));
       review.dataset.saved = "1";
+      if (MEMBER) {
+        review.hidden = true;
+        setStatus(data.posted ? "Saved and posted to Community Notes. Thank you! A leader can fix or remove it."
+                              : "Saved. Thank you! A leader will finish the summary.");
+        return;
+      }
       if ($("rec-text").value.trim().length >= 80) {
         st.textContent = "Saved. Writing the summary…";
         var f2 = new FormData(); f2.append("wants_json", "1"); f2.append("auto_publish", "1");

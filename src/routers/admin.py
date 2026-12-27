@@ -1,6 +1,5 @@
 """Leader admin: members, groups, meetings, daily notes, broadcast, message log."""
 import logging
-import uuid
 from datetime import date, datetime
 from urllib.parse import quote
 
@@ -17,6 +16,7 @@ from ..security import (COOKIE_NAME, check_credentials, is_admin, make_session_t
                         normalize_phone, require_admin)
 from ..services import email as mail
 from ..services import lessons, library, minutes, sms
+from ..services import recordings as recordings_svc
 from ..web import render
 
 log = logging.getLogger(__name__)
@@ -218,10 +218,6 @@ def note_delete(note_id: int, request: Request, db: Session = Depends(get_db)):
 
 
 # ---------- Meeting recordings ----------
-_AUDIO_EXT = {"audio/webm": "webm", "audio/mp4": "m4a", "audio/ogg": "ogg",
-              "audio/mpeg": "mp3", "audio/wav": "wav", "audio/x-m4a": "m4a"}
-
-
 def _json_guard(request: Request):
     if not is_admin(request):
         return JSONResponse({"error": "Your login expired. Log in again, then save."}, status_code=401)
@@ -255,36 +251,11 @@ def recording_save(request: Request, title: str = Form(""), recorded_on: str = F
                    db: Session = Depends(get_db)):
     if (r := _json_guard(request)):
         return r
-    try:
-        day = date.fromisoformat(recorded_on)
-    except ValueError:
-        day = date.today()
-    rec = MeetingRecording(
-        title=(title.strip() or f"Meeting {day.strftime('%b %d, %Y')}")[:200],
-        recorded_on=day, duration_seconds=max(0, min(duration, 24 * 3600)),
-        transcript=transcript.strip())
-
-    if audio is not None and audio.filename:
-        base_mime = audio_mime.split(";")[0].strip().lower()
-        ext = _AUDIO_EXT.get(base_mime, "webm")
-        name = f"{day.isoformat()}-{uuid.uuid4().hex[:10]}.{ext}"
-        settings.recordings_dir.mkdir(parents=True, exist_ok=True)
-        dest = settings.recordings_dir / name
-        limit = settings.max_recording_mb * 1024 * 1024
-        size = 0
-        with open(dest, "wb") as out:
-            while chunk := audio.file.read(1024 * 1024):
-                size += len(chunk)
-                if size > limit:
-                    out.close()
-                    dest.unlink(missing_ok=True)
-                    return JSONResponse({"error": f"Audio is over {settings.max_recording_mb} MB."},
-                                        status_code=413)
-                out.write(chunk)
-        rec.audio_path, rec.audio_mime = name, base_mime or "audio/webm"
-
-    db.add(rec)
-    db.commit()
+    rec, err = recordings_svc.store(db, title=title, recorded_on=recorded_on, duration=duration,
+                                    transcript=transcript, audio=audio, audio_mime=audio_mime,
+                                    source="leader")
+    if err:
+        return JSONResponse({"error": err}, status_code=413)
     return {"id": rec.id, "url": f"/admin/recordings/{rec.id}"}
 
 

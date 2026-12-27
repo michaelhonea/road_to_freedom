@@ -230,3 +230,4 @@ details{margin:.8rem 0}summary{cursor:pointer;font-weight:bold;color:var(--navy)
 .rec-review audio{width:100%}
 .rec-review textarea{font-size:.95rem;line-height:1.5}
 .notebody{white-space:pre-wrap;line-height:1.6}
+.rec-panel [hidden]{display:none!important}

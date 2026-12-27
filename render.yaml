@@ -31,6 +31,8 @@ services:
         sync: false
       - key: EMAIL_FROM
         value: Road2freedomncc@gmail.com
+      - key: MEMBER_RECORD_CODE
+        sync: false
       - key: OPENR_API_KEY
         sync: false
       - key: OPNR_MODEL

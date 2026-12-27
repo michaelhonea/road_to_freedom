@@ -51,6 +51,8 @@ def _add_missing_columns() -> None:
         stmts.append(f"ALTER TABLE members ADD COLUMN email_opt_in BOOLEAN DEFAULT {default}")
     rec_cols = {c["name"] for c in inspect(engine).get_columns("meeting_recordings")}
     false = "0" if _url.startswith("sqlite") else "FALSE"
+    if "source" not in rec_cols:
+        stmts.append("ALTER TABLE meeting_recordings ADD COLUMN source VARCHAR(20) DEFAULT 'leader'")
     if "published" not in rec_cols:
         stmts.append(f"ALTER TABLE meeting_recordings ADD COLUMN published BOOLEAN DEFAULT {false}")
     if "published_at" not in rec_cols:

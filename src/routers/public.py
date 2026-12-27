@@ -3,15 +3,17 @@ import time
 from collections import defaultdict, deque
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..database import get_db
 from ..models import Group, MeetingRecording, Member, QuestionLog
-from ..security import normalize_phone
-from ..services import ai, lessons, library, reference, sms
+from ..security import (MEMBER_COOKIE, allow, check_member_code, is_member,
+                        make_member_token, normalize_phone)
+from ..services import ai, lessons, library, minutes, reference, sms
+from ..services import recordings as recordings_svc
 from ..services import email as mail
 from ..web import render
 
@@ -161,3 +163,58 @@ def community_notes(request: Request, db: Session = Depends(get_db)):
     notes = (db.query(MeetingRecording).filter(MeetingRecording.published.is_(True))
              .order_by(MeetingRecording.recorded_on.desc(), MeetingRecording.id.desc()).limit(100).all())
     return render(request, "community_notes.html", {"notes": notes})
+
+
+# ---------- Member recording (shared code; recordings post like a leader's, leaders can fix or remove) ----------
+def _ip(request: Request) -> str:
+    return request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[0].strip()
+
+
+@router.get("/record", response_class=HTMLResponse)
+def member_record(request: Request, error: str = ""):
+    return render(request, "record_member.html", {
+        "enabled": bool(settings.member_record_code),
+        "allowed": is_member(request), "error": error,
+        "today": datetime.now().date().isoformat()})
+
+
+@router.post("/record/login")
+def member_record_login(request: Request, code: str = Form("")):
+    if not allow(f"mcode:{_ip(request)}", 10, 3600):
+        return render(request, "record_member.html", {"enabled": True, "allowed": False,
+                      "error": "Too many tries. Please wait an hour or ask a leader.", "today": ""}, status=429)
+    if not check_member_code(code):
+        return render(request, "record_member.html", {"enabled": bool(settings.member_record_code),
+                      "allowed": False, "error": "That code is not right.", "today": ""})
+    resp = RedirectResponse("/record", status_code=303)
+    resp.set_cookie(MEMBER_COOKIE, make_member_token(), httponly=True, samesite="lax",
+                    secure=request.url.scheme == "https", max_age=60 * 60 * 12)
+    return resp
+
+
+@router.post("/record/save")
+def member_record_save(request: Request, title: str = Form(""), recorded_on: str = Form(""),
+                       duration: int = Form(0), transcript: str = Form(""),
+                       audio_mime: str = Form(""), audio: UploadFile | None = File(None),
+                       db: Session = Depends(get_db)):
+    if not is_member(request):
+        return JSONResponse({"error": "Your session expired. Reload the page and enter the code again."},
+                            status_code=401)
+    if not allow(f"msave:{_ip(request)}", 6, 3600):
+        return JSONResponse({"error": "Too many recordings from this device this hour."}, status_code=429)
+    rec, err = recordings_svc.store(db, title=title, recorded_on=recorded_on, duration=duration,
+                                    transcript=transcript, audio=audio, audio_mime=audio_mime,
+                                    source="member")
+    if err:
+        return JSONResponse({"error": err}, status_code=413)
+    posted = False
+    if settings.community_notes_auto_post:
+        try:
+            rec.summary, rec.draft_note = minutes.summarize(rec.transcript)
+            if rec.summary:
+                rec.published, rec.published_at = True, datetime.utcnow()
+                posted = True
+            db.commit()
+        except RuntimeError:
+            pass  # saved anyway; a leader can generate the summary
+    return {"id": rec.id, "posted": posted}

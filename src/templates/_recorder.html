@@ -1,0 +1,32 @@
+<div class="rec-panel" id="rec" data-today="{{ today }}" data-mode="{{ rec_mode }}" data-save-url="{{ rec_save_url }}">
+  <p id="rec-unsupported" class="error" hidden></p>
+  <div class="rec-top">
+    <span class="rec-dot" id="rec-dot" aria-hidden="true"></span>
+    <span class="rec-time" id="rec-time" aria-live="off">00:00</span>
+    <span class="small" id="rec-status">Ready.</span>
+  </div>
+  <div class="rec-controls">
+    <button class="btn" type="button" id="rec-start">Start recording</button>
+    <button class="btn alt" type="button" id="rec-pause" hidden>Pause</button>
+    <button class="btn danger" type="button" id="rec-stop" hidden>Stop</button>
+  </div>
+  <div class="rec-meter" id="rec-meter" hidden aria-hidden="true"><span id="rec-level"></span></div>
+  <div class="rec-live" id="rec-live" hidden aria-live="polite">
+    <button class="btn alt rec-full" type="button" id="rec-full">Full screen captions</button>
+    <div class="rec-live-inner"><span id="rec-final"></span><span class="rec-interim" id="rec-interim"></span></div>
+  </div>
+
+  <form class="form rec-review" id="rec-review" hidden>
+    <h2>Review and save</h2>
+    <label>Title <input id="rec-title" maxlength="200" required></label>
+    <label>Meeting date <input id="rec-date" type="date" required></label>
+    <audio id="rec-audio" controls></audio>
+    <p class="small"><a id="rec-download" download>Download a copy of the audio to this device</a> (do this if the host does not keep files; see note below).</p>
+    <label>Transcript (fix any mistakes before saving)
+      <textarea id="rec-text" rows="12"></textarea></label>
+    <button class="btn" type="submit" id="rec-save">Save, summarize, and post</button>
+    <p class="small">The AI summary (teaching, scriptures, key points; never the transcript or audio) posts to the public <a href="/community-notes" target="_blank">Community Notes</a> page automatically.{% if rec_mode == "member" %} A leader can fix or remove it.{% else %} You can edit or take it down right after.{% endif %}</p>
+    <p class="small" id="rec-save-status"></p>
+  </form>
+</div>
+

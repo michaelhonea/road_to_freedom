@@ -59,6 +59,8 @@ class Settings:
     # Post each new recording's AI summary to the public Community Notes page automatically.
     # Set COMMUNITY_NOTES_AUTO_POST=false to require a leader to press Post instead.
     community_notes_auto_post: bool = os.getenv("COMMUNITY_NOTES_AUTO_POST", "true").lower() == "true"
+    # Shared code that lets members (not just leaders) record. Empty = members cannot record.
+    member_record_code: str = os.getenv("MEMBER_RECORD_CODE", "")
     max_recording_mb: int = int(os.getenv("MAX_RECORDING_MB", "200"))
 
     content_dir: Path = BASE_DIR / "content"

@@ -72,3 +72,7 @@ Admin > **Record Meeting**. Press Start, let the screen stay awake, press Stop, 
 When a recording is saved from the recorder, its AI summary is posted automatically to the public `/community-notes` page (linked in the site menu). Only the summary is public, never the transcript or audio. Right after saving, read the summary on the recording page; you can edit it (**Update Community Notes**) or take it down any time. Regenerating a summary later never re-posts a note you took down.
 
 To require a manual **Post** press instead, set `COMMUNITY_NOTES_AUTO_POST=false` in Render.
+
+### Member recording
+
+Members can record too at `/record`, behind a shared code. Set `MEMBER_RECORD_CODE` in Render (Environment), then give members the code in person (do not text it). Their recordings are summarized and posted to Community Notes the same way as a leader's, and show as "member" in **Admin > Record Meeting**, where a leader can edit the summary, take it down, or delete the recording. If `MEMBER_RECORD_CODE` is empty, member recording is off. To limit abuse, each device gets 10 code tries and 6 saved recordings per hour.
