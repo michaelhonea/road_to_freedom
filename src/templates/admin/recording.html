@@ -20,7 +20,7 @@
   <button class="btn alt" type="submit">{{ "Regenerate summary" if rec.summary else "Generate summary" }}</button>
 </form>
 <form method="post" action="/admin/recordings/{{ rec.id }}/publish" class="form" style="max-width:none">
-  <label>Read it over and remove anything private before posting. The transcript and audio are never posted.
+  <label>Read it over and remove anything private. New recordings post here automatically. The transcript and audio are never posted.
     <textarea name="summary" rows="12" required>{{ rec.summary }}</textarea></label>
   <div>
     <button class="btn" type="submit">{{ "Update Community Notes" if rec.published else "Post to Community Notes" }}</button>

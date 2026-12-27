@@ -329,7 +329,7 @@ def recording_update(rec_id: int, request: Request, title: str = Form(...),
 
 @router.post("/recordings/{rec_id}/summarize")
 def recording_summarize(rec_id: int, request: Request, db: Session = Depends(get_db),
-                        wants_json: int = Form(0)):
+                        wants_json: int = Form(0), auto_publish: int = Form(0)):
     if (r := _guard(request) if not wants_json else _json_guard(request)):
         return r
     rec = db.get(MeetingRecording, rec_id)
@@ -337,13 +337,18 @@ def recording_summarize(rec_id: int, request: Request, db: Session = Depends(get
         return RedirectResponse("/admin/recordings", status_code=303)
     try:
         rec.summary, rec.draft_note = minutes.summarize(rec.transcript)
+        # Only the first summary made right after recording posts itself; regenerating later
+        # never re-posts a note a leader took down.
+        auto = bool(auto_publish and settings.community_notes_auto_post and rec.summary)
+        if auto:
+            rec.published, rec.published_at = True, datetime.utcnow()
         db.commit()
     except RuntimeError as exc:
         if wants_json:
             return JSONResponse({"error": str(exc)}, status_code=502)
         return RedirectResponse(f"/admin/recordings/{rec_id}?err={quote(str(exc))}", status_code=303)
     if wants_json:
-        return {"ok": True}
+        return {"ok": True, "published": rec.published}
     return RedirectResponse(f"/admin/recordings/{rec_id}?msg=Summary%20updated.", status_code=303)
 
 

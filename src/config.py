@@ -56,6 +56,9 @@ class Settings:
     # Meeting recordings (admin only). Point RECORDINGS_DIR at a persistent disk in production,
     # otherwise audio files are lost whenever the host redeploys or restarts.
     recordings_dir: Path = Path(os.getenv("RECORDINGS_DIR", "data/recordings"))
+    # Post each new recording's AI summary to the public Community Notes page automatically.
+    # Set COMMUNITY_NOTES_AUTO_POST=false to require a leader to press Post instead.
+    community_notes_auto_post: bool = os.getenv("COMMUNITY_NOTES_AUTO_POST", "true").lower() == "true"
     max_recording_mb: int = int(os.getenv("MAX_RECORDING_MB", "200"))
 
     content_dir: Path = BASE_DIR / "content"

@@ -3,7 +3,7 @@
 {% include "admin/_nav.html" %}
 <h1>Record a meeting</h1>
 <p class="small">Leaders only. Tell the group before you record, and remind them the Safe &amp; Confidential promise still applies:
-the AI summary is told to leave out names and personal shares. Keep this screen open and the phone or laptop awake while recording.</p>
+the AI summary is told to leave out names and personal shares, but it posts publicly, so read it over after saving. Keep this screen open and the phone or laptop awake while recording.</p>
 
 <div class="rec-panel" id="rec" data-today="{{ today }}">
   <p id="rec-unsupported" class="error" hidden></p>
@@ -27,7 +27,8 @@ the AI summary is told to leave out names and personal shares. Keep this screen 
     <p class="small"><a id="rec-download" download>Download a copy of the audio to this device</a> (do this if the host does not keep files; see note below).</p>
     <label>Transcript (fix any mistakes before saving)
       <textarea id="rec-text" rows="12"></textarea></label>
-    <button class="btn" type="submit" id="rec-save">Save and summarize</button>
+    <button class="btn" type="submit" id="rec-save">Save, summarize, and post</button>
+    <p class="small">The AI summary (teaching, scriptures, key points; never the transcript or audio) posts to the public <a href="/community-notes" target="_blank">Community Notes</a> page automatically. You can edit or take it down right after.</p>
     <p class="small" id="rec-save-status"></p>
   </form>
 </div>

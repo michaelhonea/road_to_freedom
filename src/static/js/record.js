@@ -174,8 +174,11 @@
       review.dataset.saved = "1";
       if ($("rec-text").value.trim().length >= 80) {
         st.textContent = "Saved. Writing the summary…";
-        var f2 = new FormData(); f2.append("wants_json", "1");
-        await fetch("/admin/recordings/" + data.id + "/summarize", { method: "POST", body: f2, credentials: "same-origin" });
+        var f2 = new FormData(); f2.append("wants_json", "1"); f2.append("auto_publish", "1");
+        var sr = await fetch("/admin/recordings/" + data.id + "/summarize", { method: "POST", body: f2, credentials: "same-origin" });
+        var sd = await sr.json().catch(function () { return {}; });
+        if (sr.ok && sd.published) { window.location.href = data.url + "?msg=" + encodeURIComponent("Summary posted to Community Notes. Read it over; edit or take it down below if needed."); return; }
+        if (!sr.ok) { window.location.href = data.url + "?err=" + encodeURIComponent(sd.error || "The summary could not be made."); return; }
       }
       window.location.href = data.url;
     } catch (err) {

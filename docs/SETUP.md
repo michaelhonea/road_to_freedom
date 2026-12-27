@@ -68,4 +68,6 @@ Admin > **Record Meeting**. Press Start, let the screen stay awake, press Stop, 
 
 ### Community Notes
 
-After a recording is saved and summarized, the recording page shows the summary in an editable box. **Post to Community Notes** puts that text (only the summary, never the transcript or audio) on the public `/community-notes` page, linked in the site menu. Leaders can edit the text first and take it down any time.
+When a recording is saved from the recorder, its AI summary is posted automatically to the public `/community-notes` page (linked in the site menu). Only the summary is public, never the transcript or audio. Right after saving, read the summary on the recording page; you can edit it (**Update Community Notes**) or take it down any time. Regenerating a summary later never re-posts a note you took down.
+
+To require a manual **Post** press instead, set `COMMUNITY_NOTES_AUTO_POST=false` in Render.
