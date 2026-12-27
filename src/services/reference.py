@@ -50,21 +50,33 @@ PRINCIPLES = [
 ]
 
 STEPS = [
-    (1, "We admitted we were powerless over our addictions and compulsive behaviors, that our lives had become unmanageable.", "Romans 7:18"),
-    (2, "We came to believe that a power greater than ourselves could restore us to sanity.", "Philippians 2:13"),
-    (3, "We made a decision to turn our lives and our wills over to the care of God.", "Romans 12:1"),
-    (4, "We made a searching and fearless moral inventory of ourselves.", "Lamentations 3:40"),
-    (5, "We admitted to God, to ourselves, and to another human being the exact nature of our wrongs.", "James 5:16"),
-    (6, "We were entirely ready to have God remove all these defects of character.", "James 4:10"),
-    (7, "We humbly asked Him to remove all our shortcomings.", "1 John 1:9"),
-    (8, "We made a list of all persons we had harmed and became willing to make amends to them all.", "Luke 6:31"),
-    (9, "We made direct amends to such people whenever possible, except when to do so would injure them or others.", "Matthew 5:23-24"),
-    (10, "We continued to take personal inventory and when we were wrong, promptly admitted it.", "1 Corinthians 10:12"),
-    (11, "We sought through prayer and meditation to improve our conscious contact with God, praying only for knowledge of His will for us, and power to carry that out.", "Colossians 3:16"),
-    (12, "Having had a spiritual experience as the result of these steps, we try to carry this message to others and practice these principles in all our affairs.", "Galatians 6:1"),
+    (1, "We admitted we were powerless over our addictions and compulsive behaviors, that our lives had become unmanageable.", "Romans 7:18",
+     "For I know that good itself does not dwell in me, that is, in my sinful nature. For I have the desire to do what is good, but I cannot carry it out."),
+    (2, "We came to believe that a power greater than ourselves could restore us to sanity.", "Philippians 2:13",
+     "For it is God who works in you to will and to act in order to fulfill his good purpose."),
+    (3, "We made a decision to turn our lives and our wills over to the care of God.", "Romans 12:1",
+     "Therefore, I urge you, brothers and sisters, in view of God's mercy, to offer your bodies as a living sacrifice, holy and pleasing to God - this is your true and proper worship."),
+    (4, "We made a searching and fearless moral inventory of ourselves.", "Lamentations 3:40",
+     "Let us examine our ways and test them, and let us return to the Lord."),
+    (5, "We admitted to God, to ourselves, and to another human being the exact nature of our wrongs.", "James 5:16",
+     "Therefore confess your sins to each other and pray for each other so that you may be healed."),
+    (6, "We were entirely ready to have God remove all these defects of character.", "James 4:10",
+     "Humble yourselves before the Lord, and he will lift you up."),
+    (7, "We humbly asked Him to remove all our shortcomings.", "1 John 1:9",
+     "If we confess our sins, he is faithful and just and will forgive us our sins and purify us from all unrighteousness."),
+    (8, "We made a list of all persons we had harmed and became willing to make amends to them all.", "Luke 6:31",
+     "Do to others as you would have them do to you."),
+    (9, "We made direct amends to such people whenever possible, except when to do so would injure them or others.", "Matthew 5:23-24",
+     "Therefore, if you are offering your gift at the altar and there remember that your brother or sister has something against you, leave your gift there in front of the altar. First go and be reconciled to them; then come and offer your gift."),
+    (10, "We continued to take personal inventory and when we were wrong, promptly admitted it.", "1 Corinthians 10:12",
+     "So, if you think you are standing firm, be careful that you don't fall!"),
+    (11, "We sought through prayer and meditation to improve our conscious contact with God, praying only for knowledge of His will for us, and power to carry that out.", "Colossians 3:16",
+     "Let the message of Christ dwell among you richly."),
+    (12, "Having had a spiritual experience as the result of these steps, we try to carry this message to others and practice these principles in all our affairs.", "Galatians 6:1",
+     "Brothers and sisters, if someone is caught in a sin, you who live by the spirit should restore that person gently. But watch yourselves, or you also may be tempted."),
 ]
 
-STEP_TEXT = [{"num": n, "text": t, "ref": r} for n, t, r in STEPS]
+STEP_TEXT = [{"num": n, "text": t, "ref": r, "verse": v} for n, t, r, v in STEPS]
 
 
 def principles_with_lessons() -> list[dict]:
