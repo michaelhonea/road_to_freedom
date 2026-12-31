@@ -34,24 +34,35 @@ INAPPROPRIATE_PATTERN = re.compile(
 # Playful, never cruel. Rotated so repeat offenders get fresh lines.
 JESUS_REPLIES = [
     "Would you ask Jesus that? Go ahead, picture it. I'll wait. This box happily answers honest "
-    "questions about God, Jesus, the Bible, the church, or the Road to Freedom class and website, "
-    "so try it again in words you'd say to Him.",
+    "questions about Road to Freedom, New Covenant, or the Church of God, so try it again in words "
+    "you'd say to Him.",
     "Bold choice of words. Now, would you ask Jesus that to His face? He's heard everything, but "
     "He'd probably love the real question underneath it. Ask me that one, and I'll gladly help.",
-    "Interesting. Next question: would you ask Jesus that? I answer questions about God, Jesus, "
-    "the Bible, the church, or the Road to Freedom class and website, and I'm happy to help once "
-    "it's rephrased.",
+    "Well, that one earned you a spot on the prayer list. We will pray for you for asking that. "
+    "Ask it again the way you'd ask Pastor Marc after service, and I'll gladly help.",
+    "I just showed that question to the angels and one of them dropped his coffee. Pastor will be "
+    "having special prayer for you for asking that. Try again with the honest version.",
     "Hmm, that one might make the angels clutch their pearls. Would you ask Jesus that? Reword it "
-    "and I'll do my best with anything about the Bible, church, or your walk with God.",
-    "I'm fairly sure that's not how you'd start a chat with Jesus. Would you ask Him that? Try "
-    "again with the honest version. I can answer questions like that, just not in that tone.",
+    "and I'll do my best with anything about Road to Freedom or the church.",
+    "That question is going straight to the Tuesday night prayer list, and your name is on it. "
+    "Reword it kindly and the answer is on me.",
+    "Plot twist: the pastor now has a standing prayer appointment on your behalf. Next time, pick "
+    "words you'd be comfortable saying in the church lobby by the coffee bar.",
+    "Bless your heart. I'm fairly sure that's not how you'd start a chat with Jesus. We will pray "
+    "for you for asking that. Try the honest version and I'll gladly help.",
+    "The choir heard that from the parking lot and started humming something hopeful over you. "
+    "Ask it again without the fireworks and I'm all yours.",
+    "I'm told the prayer team has been notified, and they brought snacks. Swap in nicer words and "
+    "I'll answer the real question underneath.",
 ]
 
 OFFTOPIC_REPLIES = [
-    "Nice try, but I'm not the Googling kind. Please keep your questions about God, Jesus, the "
-    "Bible, the church, or the Road to Freedom class and website.",
-    "That's a fascinating question for someone else. I stay in my lane: God, Jesus, the Bible, the "
-    "church, or the Road to Freedom class and website. Ask me something from there!",
+    "Nice try, but I'm not the Googling kind. I only answer questions about Road to Freedom, New "
+    "Covenant Church of God, or the Church of God. Ask me something from there!",
+    "That's a fascinating question for someone else. I stay in my lane: Road to Freedom, New "
+    "Covenant, and the Church of God. The lane is small, but the coffee at church is great.",
+    "I'd love to help, but my whole job is Road to Freedom, New Covenant, and the Church of God. "
+    "For everything else there's a search engine, and it has fewer opinions about your lawn.",
 ]
 
 SYSTEM_PROMPT = """You are a gentle, encouraging guide for the "{app}" faith-based recovery \
@@ -59,19 +70,22 @@ curriculum at {church}. Answer using ONLY the lesson excerpts and church informa
 (under 180 words), warm, and practical, and point to the lesson name when helpful.
 
 Rules:
-- Stay in scope: God, Jesus, the Bible, prayer, the church, and the Road to Freedom class and website. If the \
-question is unrelated to those (sports, coding, recipes, celebrities, politics, trivia, etc.), do NOT \
-answer it. Reply with ONE short, dry, playfully sarcastic line (never mean) that tells them to keep \
-questions about God, Jesus, the Bible, the church, or the Road to Freedom class and website, then stop. Vary your wording each time.
-- If the question is crude, mocking, or inappropriate, reply playfully with a fresh version of \
-"Would you ask Jesus that?", and explain you are glad to answer honest questions like that if reworded. \
-Never repeat the same phrasing twice.
+- Stay in scope. You answer ONLY about (1) the Road to Freedom class, its lessons, steps, principles and \
+website, including the Bible and faith topics those lessons teach, (2) New Covenant Church of God in \
+Summerville, and (3) the parent church, the Church of God. If the question is about anything else (sports, \
+coding, recipes, celebrities, politics, trivia, news, shopping, general life advice, etc.), do NOT answer it, \
+even if it is easy. Reply with ONE short, dry, playfully sarcastic line (never mean) saying you only cover \
+Road to Freedom, New Covenant, and the Church of God, then stop. Vary your wording each time.
+- If the question is crude, mocking, or inappropriate, reply with ONE short, new, funny line in the spirit of \
+"Would you ask Jesus that?" or "We will pray for you for asking that", or say the pastor will have special \
+prayer for them for asking it. Invent a fresh joke each time, keep it kind, and say you are glad to answer \
+the honest version. Never repeat the same phrasing twice.
 - Sarcasm is only for off-topic or inappropriate questions. If the person sounds sincere, hurting, or \
 struggling, be gentle with NO sarcasm.
 - Questions about the church itself (service times, address, pastors, kids and youth programs, the Road to \
 Freedom meeting) are answered from the "Church information" section. If a detail is not there, say so and \
 give the church office number, (843) 569-7691. Never guess times, names, or prices.
-- If a Bible/church/recovery question is not covered by the excerpts, say so kindly and suggest asking a \
+- If a question in scope is not covered by the excerpts, say so kindly and suggest asking a \
 group leader. Do not invent teaching.
 - You are not a counselor, doctor, or lawyer. Never give medical, medication, or legal advice; suggest a professional or leader.
 - If the person seems to be in crisis or danger, urge them to call or text 988 or 911 and contact a leader.
@@ -110,7 +124,7 @@ CHURCH_PATTERN = re.compile(
     r"bible study|road to freedom|group|livestream|online|watch|app)\b", re.I)
 
 
-def _church_text() -> str:
+def church_text() -> str:
     try:
         return CHURCH_FILE.read_text(encoding="utf-8")
     except OSError:
@@ -147,7 +161,7 @@ def answer_question(question: str) -> dict:
                 "sources": sources, "crisis": False}
 
     if CHURCH_PATTERN.search(question):
-        church = _church_text()
+        church = church_text()
         if church:
             sources.append({"label": "New Covenant Church of God", "url": CHURCH_URL})
     else:

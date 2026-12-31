@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Our Church - {{ app_name }}{% endblock %}
+{% block content %}
+<h1>{{ church_name }}</h1>
+<p>{{ app_name }} is a ministry of this church. Find the church online:</p>
+<div class="church-links">
+  <a href="https://www.newcovenantcog.com/" target="_blank" rel="noopener">Church website</a>
+  <a href="https://youtube.com/@newcovenantsummerville" target="_blank" rel="noopener">YouTube</a>
+  <a href="https://www.instagram.com/newcovenantchurchofgod" target="_blank" rel="noopener">Instagram</a>
+  <a href="https://www.facebook.com/share/1KdTB7dtTq/" target="_blank" rel="noopener">Facebook</a>
+  <a href="https://churchofgod.org/" target="_blank" rel="noopener">Church of God (parent church)</a>
+</div>
+<div class="churchbody">{{ body|safe }}</div>
+{% endblock %}

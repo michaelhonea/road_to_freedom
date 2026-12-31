@@ -164,6 +164,15 @@ def health():
     return {"status": "ok"}
 
 
+@router.get("/church", response_class=HTMLResponse)
+def church_page(request: Request):
+    """Church info copied from newcovenantcog.com and churchofgod.org (src/content/church/new-covenant.md)."""
+    import markdown as md
+    text = ai.church_text()
+    text = text.split("\n", 1)[1] if text.startswith("# ") else text  # page supplies its own title
+    return render(request, "church.html", {"body": md.markdown(text, extensions=["extra", "sane_lists"])})
+
+
 @router.get("/community-notes", response_class=HTMLResponse)
 def community_notes(request: Request, db: Session = Depends(get_db)):
     """Leader-approved meeting summaries. Only the summary is ever public, never transcript or audio."""
