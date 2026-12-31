@@ -15,7 +15,7 @@ from ..models import (DailyNote, Group, Meeting, MeetingRecording, Member, Messa
 from ..security import (COOKIE_NAME, check_credentials, is_admin, make_session_token,
                         normalize_phone, require_admin)
 from ..services import email as mail
-from ..services import lessons, library, minutes, sms
+from ..services import ai, lessons, library, minutes, sms
 from ..services import recordings as recordings_svc
 from ..web import render
 
@@ -382,6 +382,14 @@ def recording_delete(rec_id: int, request: Request, db: Session = Depends(get_db
         db.delete(rec)
         db.commit()
     return RedirectResponse("/admin/recordings", status_code=303)
+
+
+# ---------- AI check ----------
+@router.get("/ai-check", response_class=HTMLResponse)
+def ai_check(request: Request):
+    if (r := _guard(request)):
+        return r
+    return render(request, "admin/ai_check.html", {"info": ai.diagnose()})
 
 
 # ---------- Broadcast + log ----------

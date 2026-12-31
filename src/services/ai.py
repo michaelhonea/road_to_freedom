@@ -159,3 +159,35 @@ def answer_question(question: str) -> dict:
         log.exception("OpenRouter API call failed")
         return {"answer": "Sorry, the question helper is unavailable right now. Please try again "
                           "later or ask a group leader.", "sources": [], "crisis": False}
+
+
+def diagnose() -> dict:
+    """Leader-only check of the AI question box: is a key set, and does a tiny live call work?"""
+    info = {"key_set": bool(settings.openrouter_api_key), "model": settings.openrouter_model,
+            "base_url": settings.openrouter_base_url, "ok": False, "detail": ""}
+    if not info["key_set"]:
+        info["detail"] = ("No API key. Set OPENR_API_KEY (or OPENROUTER_API_KEY) in Render's Environment "
+                          "tab, then redeploy.")
+        return info
+    try:
+        import httpx
+
+        resp = httpx.post(
+            f"{settings.openrouter_base_url.rstrip('/')}/chat/completions",
+            headers={"Authorization": f"Bearer {settings.openrouter_api_key}"},
+            json={"model": settings.openrouter_model, "max_tokens": 10,
+                  "messages": [{"role": "user", "content": "Say OK."}]},
+            timeout=30,
+        )
+        if resp.status_code >= 400:
+            hint = {401: "The key was rejected. Check it was pasted whole and is still active.",
+                    402: "The OpenRouter account is out of credits. Add credits at openrouter.ai.",
+                    404: "OpenRouter does not know that model name. Check OPNR_MODEL.",
+                    429: "OpenRouter is rate limiting this key."}.get(resp.status_code, "")
+            info["detail"] = f"OpenRouter returned {resp.status_code}. {hint} Provider said: {resp.text[:300]}"
+            return info
+        info["ok"] = True
+        info["detail"] = "Working: OpenRouter answered."
+    except Exception as exc:  # noqa: BLE001
+        info["detail"] = f"Could not reach OpenRouter: {type(exc).__name__}: {exc}"
+    return info

@@ -9,7 +9,9 @@ form.addEventListener("submit", async (e) => {
   out.textContent = "Looking through the lessons...";
   try {
     const res = await fetch("/api/ask", { method: "POST", body: new FormData(form) });
-    const data = await res.json();
+    let data;
+    try { data = await res.json(); }
+    catch (e) { data = { answer: "The server had a problem (error " + res.status + "). Please try again in a minute, and tell a leader if it keeps happening.", sources: [] }; }
     out.textContent = data.answer;
     if (data.sources && data.sources.length) {
       const src = document.createElement("div");
@@ -31,7 +33,7 @@ form.addEventListener("submit", async (e) => {
       out.appendChild(src);
     }
   } catch (err) {
-    out.textContent = "Something went wrong. Please try again.";
+    out.textContent = "Could not reach the site. Check your connection and try again.";
   } finally {
     btn.disabled = false;
   }

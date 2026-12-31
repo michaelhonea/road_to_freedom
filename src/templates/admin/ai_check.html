@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<h1>AI question box check</h1>
+<p class="{{ 'ok' if info.ok else 'error' }}">{{ "Working" if info.ok else "Not working" }}</p>
+<table>
+  <tr><th>API key set</th><td>{{ "yes" if info.key_set else "NO" }}</td></tr>
+  <tr><th>Model</th><td>{{ info.model }}</td></tr>
+  <tr><th>Endpoint</th><td>{{ info.base_url }}</td></tr>
+  <tr><th>Result</th><td>{{ info.detail }}</td></tr>
+</table>
+<p class="small">This makes one tiny live request to OpenRouter each time you open the page.</p>
+{% endblock %}

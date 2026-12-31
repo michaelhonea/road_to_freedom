@@ -33,6 +33,10 @@ def _rate_ok(ip: str) -> bool:
     return True
 
 
+def _ip(request: Request) -> str:
+    return request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[0].strip()
+
+
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request):
     m = library.manifest()
@@ -113,13 +117,16 @@ def ask_api(request: Request, question: str = Form(...), db: Session = Depends(g
     question = question.strip()[:500]
     if len(question) < 3:
         return JSONResponse({"answer": "Please type a question.", "sources": []})
-    ip = request.client.host if request.client else "unknown"
+    ip = _ip(request)  # behind Render's proxy, client.host is the proxy, shared by every visitor
     if not _rate_ok(ip):
         return JSONResponse({"answer": "You've asked a lot of questions this hour. Please try again later.",
                              "sources": []}, status_code=429)
     result = ai.answer_question(question)
-    db.add(QuestionLog(question=question, flagged_sensitive=result["crisis"]))
-    db.commit()
+    try:  # logging must never block an answer
+        db.add(QuestionLog(question=question, flagged_sensitive=result["crisis"]))
+        db.commit()
+    except Exception:  # noqa: BLE001
+        db.rollback()
     return JSONResponse(result)
 
 
@@ -166,10 +173,6 @@ def community_notes(request: Request, db: Session = Depends(get_db)):
 
 
 # ---------- Member recording (shared code; recordings post like a leader's, leaders can fix or remove) ----------
-def _ip(request: Request) -> str:
-    return request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[0].strip()
-
-
 @router.get("/record", response_class=HTMLResponse)
 def member_record(request: Request, error: str = ""):
     return render(request, "record_member.html", {

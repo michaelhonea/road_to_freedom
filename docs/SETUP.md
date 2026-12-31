@@ -76,3 +76,7 @@ To require a manual **Post** press instead, set `COMMUNITY_NOTES_AUTO_POST=false
 ### Member recording
 
 Members can record too at `/record`, behind a shared code. Set `MEMBER_RECORD_CODE` in Render (Environment), then give members the code in person (do not text it). Their recordings are summarized and posted to Community Notes the same way as a leader's, and show as "member" in **Admin > Record Meeting**, where a leader can edit the summary, take it down, or delete the recording. If `MEMBER_RECORD_CODE` is empty, member recording is off. To limit abuse, each device gets 10 code tries and 6 saved recordings per hour.
+
+## If the question box does not work
+
+Log in as a leader and open **Admin > AI Check**. It makes one tiny live request and tells you why it failed: no API key, key rejected, out of OpenRouter credits, or an unknown model name. Settings live in Render > Environment: `OPENR_API_KEY` and `OPNR_MODEL` (for example `anthropic/claude-haiku-5.5`; `anthropic/claude-haiku-4.5` also works).
