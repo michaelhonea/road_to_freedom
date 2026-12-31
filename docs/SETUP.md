@@ -79,4 +79,4 @@ Members can record too at `/record`, behind a shared code. Set `MEMBER_RECORD_CO
 
 ## If the question box does not work
 
-Log in as a leader and open **Admin > AI Check**. It makes one tiny live request and tells you why it failed: no API key, key rejected, out of OpenRouter credits, or an unknown model name. Settings live in Render > Environment: `OPENR_API_KEY` and `OPNR_MODEL` (for example `anthropic/claude-haiku-5.5`; `anthropic/claude-haiku-4.5` also works).
+Log in as a leader and open **Admin > AI Check**. It makes one tiny live request and tells you why it failed: no API key, key rejected, out of OpenRouter credits, or an unknown model name. The site uses `ANTHROPIC_API_KEY` (and optional `ANTHROPIC_MODEL`, default `claude-haiku-4-5`) from Render > Environment. If there is no Anthropic key it falls back to OpenRouter (`OPENR_API_KEY`, `OPNR_MODEL`).

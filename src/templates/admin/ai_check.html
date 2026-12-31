@@ -6,8 +6,8 @@
 <table>
   <tr><th>API key set</th><td>{{ "yes" if info.key_set else "NO" }}</td></tr>
   <tr><th>Model</th><td>{{ info.model }}</td></tr>
-  <tr><th>Endpoint</th><td>{{ info.base_url }}</td></tr>
+  <tr><th>Provider</th><td>{{ info.provider }}</td></tr>
   <tr><th>Result</th><td>{{ info.detail }}</td></tr>
 </table>
-<p class="small">This makes one tiny live request to OpenRouter each time you open the page.</p>
+<p class="small">This makes one tiny live request to the AI provider each time you open the page.</p>
 {% endblock %}

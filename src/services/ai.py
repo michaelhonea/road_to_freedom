@@ -4,6 +4,7 @@ import random
 import re
 
 from ..config import settings
+from . import llm
 from . import library, lessons
 
 log = logging.getLogger(__name__)
@@ -118,7 +119,7 @@ def answer_question(question: str) -> dict:
         label = p.lesson if heading.lower() in p.lesson.lower() else f"{p.lesson} — {heading}"
         sources.append({"label": label, "url": url})
 
-    if not settings.openrouter_api_key:
+    if not llm.configured():
         if not hits:
             return {"answer": "I couldn't find that in the lessons. Please ask a group leader.",
                     "sources": [], "crisis": False}
@@ -130,64 +131,35 @@ def answer_question(question: str) -> dict:
     context = ("\n\n".join(f"[{p.lesson} - {p.heading}]\n{p.text[:1500]}" for p in hits)
                or "(no matching lesson excerpts)")
     try:
-        import httpx
-
-        resp = httpx.post(
-            f"{settings.openrouter_base_url.rstrip('/')}/chat/completions",
-            headers={"Authorization": f"Bearer {settings.openrouter_api_key}"},
-            json={
-                "model": settings.openrouter_model,
-                "max_tokens": 500,
-                "messages": [
-                    {"role": "system", "content": SYSTEM_PROMPT.format(
-                        app=settings.app_name, church=settings.church_name)},
-                    {"role": "user", "content": f"Lesson excerpts:\n{context}\n\nQuestion: {question}"},
-                ],
-            },
-            timeout=30,
-        )
-        if resp.status_code >= 400:
-            # Log the provider's reason (bad key, no credits, unknown model) so failures are diagnosable.
-            log.error("OpenRouter %s for model %s: %s",
-                      resp.status_code, settings.openrouter_model, resp.text[:500])
-        resp.raise_for_status()
-        data = resp.json()
-        text = (data["choices"][0]["message"].get("content") or "").strip()
+        text = llm.complete(
+            SYSTEM_PROMPT.format(app=settings.app_name, church=settings.church_name),
+            f"Lesson excerpts:\n{context}\n\nQuestion: {question}", max_tokens=500)
         return {"answer": text or "Sorry, I couldn't put an answer together.",
                 "sources": sources, "crisis": False}
     except Exception:  # noqa: BLE001
-        log.exception("OpenRouter API call failed")
+        log.exception("AI call failed")
         return {"answer": "Sorry, the question helper is unavailable right now. Please try again "
                           "later or ask a group leader.", "sources": [], "crisis": False}
 
 
 def diagnose() -> dict:
     """Leader-only check of the AI question box: is a key set, and does a tiny live call work?"""
-    info = {"key_set": bool(settings.openrouter_api_key), "model": settings.openrouter_model,
-            "base_url": settings.openrouter_base_url, "ok": False, "detail": ""}
+    info = {"key_set": llm.configured(), "provider": llm.provider() or "none", "model": llm.model_name(),
+            "ok": False, "detail": ""}
     if not info["key_set"]:
-        info["detail"] = ("No API key. Set OPENR_API_KEY (or OPENROUTER_API_KEY) in Render's Environment "
+        info["detail"] = ("No API key. Set ANTHROPIC_API_KEY (or OPENR_API_KEY) in Render's Environment "
                           "tab, then redeploy.")
         return info
     try:
-        import httpx
-
-        resp = httpx.post(
-            f"{settings.openrouter_base_url.rstrip('/')}/chat/completions",
-            headers={"Authorization": f"Bearer {settings.openrouter_api_key}"},
-            json={"model": settings.openrouter_model, "max_tokens": 10,
-                  "messages": [{"role": "user", "content": "Say OK."}]},
-            timeout=30,
-        )
-        if resp.status_code >= 400:
-            hint = {401: "The key was rejected. Check it was pasted whole and is still active.",
-                    402: "The OpenRouter account is out of credits. Add credits at openrouter.ai.",
-                    404: "OpenRouter does not know that model name. Check OPNR_MODEL.",
-                    429: "OpenRouter is rate limiting this key."}.get(resp.status_code, "")
-            info["detail"] = f"OpenRouter returned {resp.status_code}. {hint} Provider said: {resp.text[:300]}"
-            return info
+        llm.complete("Reply with one word.", "Say OK.", max_tokens=10)
         info["ok"] = True
-        info["detail"] = "Working: OpenRouter answered."
-    except Exception as exc:  # noqa: BLE001
-        info["detail"] = f"Could not reach OpenRouter: {type(exc).__name__}: {exc}"
+        info["detail"] = "Working: the AI answered."
+    except llm.LLMError as exc:
+        hint = {0: "The site could not reach the AI service.",
+                401: "The key was rejected. Check it was pasted whole and is still active.",
+                402: "The account is out of credits.",
+                403: "The key is not allowed to use this model or feature.",
+                404: "The provider does not know that model name. Check ANTHROPIC_MODEL (or OPNR_MODEL).",
+                429: "The provider is rate limiting this key."}.get(exc.status, "")
+        info["detail"] = f"The provider returned {exc.status or 'no response'}. {hint} Provider said: {exc.detail}"
     return info

@@ -38,7 +38,11 @@ class Settings:
     email_reply_to: str = os.getenv("EMAIL_REPLY_TO", "")
     email_dry_run: bool = os.getenv("EMAIL_DRY_RUN", "true").lower() == "true"
 
-    # OpenRouter (AI Q&A). OPENR_API_KEY is preferred; OPENROUTER_API_KEY also works.
+    # Anthropic direct (preferred when ANTHROPIC_API_KEY is set).
+    anthropic_api_key: str = os.getenv("ANTHROPIC_API_KEY", "")
+    anthropic_model: str = os.getenv("ANTHROPIC_MODEL") or "claude-haiku-4-5"
+
+    # OpenRouter (AI Q&A), used only when there is no Anthropic key. OPENR_API_KEY is preferred; OPENROUTER_API_KEY also works.
     openrouter_api_key: str = os.getenv("OPENR_API_KEY") or os.getenv("OPENROUTER_API_KEY", "")
     openrouter_model: str = os.getenv("OPNR_MODEL", "anthropic/claude-haiku-4.5")
     openrouter_base_url: str = os.getenv("OPNR_BASE_URL", "https://openrouter.ai/api/v1")

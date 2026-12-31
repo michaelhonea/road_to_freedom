@@ -33,6 +33,10 @@ services:
         value: Road2freedomncc@gmail.com
       - key: MEMBER_RECORD_CODE
         sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ANTHROPIC_MODEL
+        value: claude-haiku-4-5
       - key: OPENR_API_KEY
         sync: false
       - key: OPNR_MODEL

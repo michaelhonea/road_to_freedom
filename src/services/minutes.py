@@ -1,9 +1,9 @@
 """Turn a meeting transcript into leader-only minutes and a draft daily text."""
 import logging
 
-import httpx
 
 from ..config import settings
+from . import llm
 
 log = logging.getLogger(__name__)
 
@@ -42,30 +42,14 @@ def summarize(transcript: str) -> tuple[str, str]:
     transcript = (transcript or "").strip()
     if len(transcript) < 80:
         raise RuntimeError("The transcript is too short to summarize.")
-    if not settings.openrouter_api_key:
-        raise RuntimeError("AI is not configured (set OPENR_API_KEY) so no summary can be made.")
+    if not llm.configured():
+        raise RuntimeError("AI is not configured (set ANTHROPIC_API_KEY) so no summary can be made.")
 
     text = transcript[:MAX_TRANSCRIPT_CHARS]
     try:
-        resp = httpx.post(
-            f"{settings.openrouter_base_url.rstrip('/')}/chat/completions",
-            headers={"Authorization": f"Bearer {settings.openrouter_api_key}"},
-            json={
-                "model": settings.openrouter_model,
-                "max_tokens": 1000,
-                "messages": [
-                    {"role": "system", "content": SYSTEM_PROMPT.format(
-                        app=settings.app_name, church=settings.church_name, split=SPLIT)},
-                    {"role": "user", "content": f"Transcript:\n\n{text}"},
-                ],
-            },
-            timeout=120,
-        )
-        if resp.status_code >= 400:
-            log.error("OpenRouter %s for minutes (%s): %s",
-                      resp.status_code, settings.openrouter_model, resp.text[:500])
-        resp.raise_for_status()
-        out = (resp.json()["choices"][0]["message"].get("content") or "").strip()
+        out = llm.complete(
+            SYSTEM_PROMPT.format(app=settings.app_name, church=settings.church_name, split=SPLIT),
+            f"Transcript:\n\n{text}", max_tokens=1000, timeout=120)
     except Exception as exc:  # noqa: BLE001
         log.exception("Minutes generation failed")
         raise RuntimeError("The AI summary service is unavailable right now. Try again in a minute.") from exc
