@@ -80,3 +80,7 @@ Members can record too at `/record`, behind a shared code. Set `MEMBER_RECORD_CO
 ## If the question box does not work
 
 Log in as a leader and open **Admin > AI Check**. It makes one tiny live request and tells you why it failed: no API key, key rejected, out of OpenRouter credits, or an unknown model name. The site uses `ANTHROPIC_API_KEY` (and optional `ANTHROPIC_MODEL`, default `claude-haiku-4-5`) from Render > Environment. If there is no Anthropic key it falls back to OpenRouter (`OPENR_API_KEY`, `OPNR_MODEL`).
+
+## Church information in the question box
+
+`src/content/church/new-covenant.md` holds facts copied from newcovenantcog.com (service times, address, staff, social links). When a question looks like it is about the church, the box adds this file to what the AI reads and links to the church site. To update it, edit that file (or ask Claude to re-scrape the site) and push.

@@ -55,7 +55,7 @@ OFFTOPIC_REPLIES = [
 ]
 
 SYSTEM_PROMPT = """You are a gentle, encouraging guide for the "{app}" faith-based recovery \
-curriculum at {church}. Answer using ONLY the lesson excerpts provided. Keep answers short \
+curriculum at {church}. Answer using ONLY the lesson excerpts and church information provided. Keep answers short \
 (under 180 words), warm, and practical, and point to the lesson name when helpful.
 
 Rules:
@@ -68,6 +68,9 @@ questions about God, Jesus, the Bible, the church, or the Road to Freedom class 
 Never repeat the same phrasing twice.
 - Sarcasm is only for off-topic or inappropriate questions. If the person sounds sincere, hurting, or \
 struggling, be gentle with NO sarcasm.
+- Questions about the church itself (service times, address, pastors, kids and youth programs, the Road to \
+Freedom meeting) are answered from the "Church information" section. If a detail is not there, say so and \
+give the church office number, (843) 569-7691. Never guess times, names, or prices.
 - If a Bible/church/recovery question is not covered by the excerpts, say so kindly and suggest asking a \
 group leader. Do not invent teaching.
 - You are not a counselor, doctor, or lawyer. Never give medical, medication, or legal advice; suggest a professional or leader.
@@ -96,6 +99,22 @@ def _source_url(lesson: str, anchor: str) -> str | None:
         if lesson == f"Lesson {lsn['num']}: {lsn['title']}" or lesson == lsn["title"]:
             return f"/lessons/{lsn['num']}#{anchor}" if anchor else f"/lessons/{lsn['num']}"
     return _REFERENCE_LINKS.get(lesson)
+
+
+CHURCH_FILE = settings.content_dir / "church" / "new-covenant.md"
+CHURCH_URL = "https://www.newcovenantcog.com/summerville"
+CHURCH_PATTERN = re.compile(
+    r"\b(church|new covenant|pastors?|services?|sunday|tuesday|wednesday|worship|campus|staff|team|"
+    r"kids|nckids|youth|nursery|visit|visiting|coffee|cafe|address|location|located|directions|"
+    r"parking|phone|call|office|meet|meets|meeting|when|where|what time|times?|schedule|hours|"
+    r"bible study|road to freedom|group|livestream|online|watch|app)\b", re.I)
+
+
+def _church_text() -> str:
+    try:
+        return CHURCH_FILE.read_text(encoding="utf-8")
+    except OSError:
+        return ""
 
 
 def answer_question(question: str) -> dict:
@@ -127,9 +146,18 @@ def answer_question(question: str) -> dict:
         return {"answer": f"(AI is not configured yet. Closest lesson section:)\n\n{snippet}",
                 "sources": sources, "crisis": False}
 
+    if CHURCH_PATTERN.search(question):
+        church = _church_text()
+        if church:
+            sources.append({"label": "New Covenant Church of God", "url": CHURCH_URL})
+    else:
+        church = ""
+
     # No excerpt match: still let the model judge scope (off-topic gets a sarcastic redirect).
     context = ("\n\n".join(f"[{p.lesson} - {p.heading}]\n{p.text[:1500]}" for p in hits)
                or "(no matching lesson excerpts)")
+    if church:
+        context += f"\n\n[Church information]\n{church}"
     try:
         text = llm.complete(
             SYSTEM_PROMPT.format(app=settings.app_name, church=settings.church_name),
