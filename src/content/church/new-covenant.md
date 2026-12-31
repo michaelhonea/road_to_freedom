@@ -26,7 +26,14 @@ Downtown Historic Summerville, 304 S Pine St, Summerville, SC 29483.
 - Tricia Mayer, NCKids Pastor
 
 ## Online
-Facebook: facebook.com/connectwithnc. Instagram: @newcovenantchurchofgod. YouTube: @newcovenantsummerville. Services are also on Vimeo (vimeo.com/nccog). The church uses the Church Center app (Apple App Store and Google Play) for announcements and events.
+- Facebook: https://www.facebook.com/share/1KdTB7dtTq/
+- YouTube: https://youtube.com/@newcovenantsummerville
+- Instagram: https://www.instagram.com/newcovenantchurchofgod
+- Services are also on Vimeo (vimeo.com/nccog).
+- The church uses the Church Center app (Apple App Store and Google Play) for announcements and events.
+
+## Parent church
+New Covenant is part of the Church of God (churchofgod.org). Per its website, the Church of God is a movement reaching 189 countries with more than 8 million members, founded in 1886, and distinctively Pentecostal, with a mission to finish the Great Commission. Its beliefs and Declaration of Faith are at https://churchofgod.org/beliefs/church-of-god-is/ and a Church Locator is at https://churchofgod.org/church-locator.
 
 ## Road to Freedom
 Road to Freedom is the Celebrate Recovery small group of New Covenant Church of God. It meets Sundays at 6:00 PM at the church, 304 S Pine St, Summerville. It is a safe, confidential, Christ-centered group to work through hurts, hang-ups, and habits. Contact the church office at (843) 569-7691.

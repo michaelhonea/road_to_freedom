@@ -106,7 +106,7 @@ CHURCH_URL = "https://www.newcovenantcog.com/summerville"
 CHURCH_PATTERN = re.compile(
     r"\b(church|new covenant|pastors?|services?|sunday|tuesday|wednesday|worship|campus|staff|team|"
     r"kids|nckids|youth|nursery|visit|visiting|coffee|cafe|address|location|located|directions|"
-    r"parking|phone|call|office|meet|meets|meeting|when|where|what time|times?|schedule|hours|"
+    r"parking|phone|call|office|facebook|youtube|instagram|social|denomination|church of god|beliefs|believe|pentecostal|parent|meet|meets|meeting|when|where|what time|times?|schedule|hours|"
     r"bible study|road to freedom|group|livestream|online|watch|app)\b", re.I)
 
 
